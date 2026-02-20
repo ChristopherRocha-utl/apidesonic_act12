@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sonic Character Explorer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<div id="app" class="container py-4">
+    <h1 class="text-center mb-4 text-white" v-text="tituloPagina"></h1>
+
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-6 d-flex gap-2">
+            <input type="text" class="form-control" v-model="nombre" placeholder="Ej: Shadow, Metal Sonic..." @keyup.enter="buscarPersonajes">
+            <button class="btn btn-primary" @click="buscarPersonajes">Buscar</button>
+        </div>
+    </div>
+
+    <div class="mb-4" v-if="personajes.length > 0">
+        <div class="d-flex justify-content-between text-info mb-1">
+            <span>Personajes encontrados: {{ personajes.length }}</span>
+            <span>{{ calcularProgreso }}%</span>
+        </div>
+        <div class="progress" style="height: 12px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" 
+                 :style="{ width: calcularProgreso + '%' }"></div>
+        </div>
+    </div>
+
+    <div v-if="cargando" class="text-center text-white my-5">
+        <div class="spinner-border text-info"></div>
+        <p v-html="'<strong>Buscando en los archivos de G.U.N...</strong>'"></p>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" v-if="!cargando">
+        <div v-for="personaje in personajes" :key="personaje.titulo" class="col">
+            <div class="card h-100 card-custom" @click="verDetalle(personaje.titulo)">
+                <img :src="personaje.imagen" class="card-img-top" :alt="personaje.titulo">
+                <div class="card-body">
+                    <h5 class="card-title">{{ personaje.titulo }}</h5>
+                    <p class="card-text">{{ personaje.resumenCorto }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div v-if="detalle" class="modal-custom" @click.self="detalle = null">
+        <div class="modal-content-custom p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="text-info m-0">{{ detalle.titulo }}</h2>
+                <button class="btn btn-danger btn-sm" @click="detalle = null">X</button>
+            </div>
+            <div class="text-center">
+                <img :src="detalle.imagen" class="img-fluid rounded mb-3 shadow" style="max-height: 250px;">
+                <p class="text-white text-start small">{{ detalle.resumen }}</p>
+            </div>
+        </div>
+    </div>
+
+    <p v-if="error" class="alert alert-danger mt-3">{{ error }}</p>
+</div>
+
+<script src="js/vue3.js"></script>
+<script src="js/axios.min.js"></script>
+<script src="js/funciones.js"></script>
+</body>
+</html>
